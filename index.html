@@ -17,7 +17,7 @@
             <ul>
                 <li><a href="#home" class="active">Home</a></li>
                 <li><a href="#about">About Me</a></li>
-                <li><a href="#skill">Skill</a></li>
+                <li><a href="#skill">Skill & Certification</a></li>
                 <li><a href="#project">Project</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
@@ -277,8 +277,25 @@
         <div id="certi" class="section">
             <div class="container">
                 <div class="content">
-                    <img src="./download_file/cendekiawan.jpeg" class="cert">
+                    <img src="./download_file/cendekiawan.jpeg" class="cert" alt="AWS CendekiaAwan Competition">
                     <h3>AWS CendekiaAwan Competition</h3>
+                    <div>
+                        <button type="button" class="open cert-zoom-btn" aria-label="Zoom AWS CendekiaAwan Competition certificate" title="Zoom certificate"><i class="ph-fill ph-magnifying-glass-plus"></i></button>
+                    </div>
+                </div>
+                <div class="content">
+                    <img src="./download_file/maju bareng AI certificate.png" class="cert">
+                    <h3>Maju Bareng AI program: LLM-Based Tools & Gemini API Integration for Data Scientists</h3>
+                    <div>
+                        <a href="https://students.hacktiv8.com/certificates/ce38363a-aeb9-41fe-a02e-68f0c347fa16" target="_blank" class="open"><i class="ph-fill ph-arrow-square-out"></i></a>
+                    </div>
+                </div>
+                <div class="content">
+                    <img src="./download_file/gdocAI.png" class="cert">
+                    <h3>GDG On Campus APU: Building a Vision-Assistive AI Application</h3>
+                    <div>
+                        <a href="https://credsverse.com/credentials/f9fbeb03-6db6-4fae-8a67-b7b76db4ca59?preview=1" target="_blank" class="open"><i class="ph-fill ph-arrow-square-out"></i></a>
+                    </div>
                 </div>
                 <div class="content">
                     <img src="./download_file/ai ready asean challenge.png" class="cert">
@@ -337,8 +354,11 @@
                     </div>
                 </div>
                 <div class="content">
-                    <img src="./download_file/vice_chancellor.jpg" class="cert">
+                    <img src="./download_file/vice_chancellor.jpg" class="cert" alt="Vice Chancellor's List for Academic Excellence">
                     <h3>Vice Chancellor's List for Academic Excellence</h3>
+                    <div>
+                        <button type="button" class="open cert-zoom-btn" aria-label="Zoom Vice Chancellor's List certificate" title="Zoom certificate"><i class="ph-fill ph-magnifying-glass-plus"></i></button>
+                    </div>
                 </div>
                 
             </div>
@@ -466,6 +486,30 @@
             <p>&copy; <span id="year"></span> <a href="#">Darrick</a>. All Rights Reserved.</p>
         </div>
     </footer>
+
+    <div id="cert-modal" class="cert-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+        <div class="cert-modal-toolbar">
+            <h3 id="cert-modal-title" class="cert-modal-title"></h3>
+            <div class="cert-modal-controls">
+                <button type="button" id="cert-zoom-out" class="cert-modal-btn" aria-label="Zoom out" title="Zoom out (-)">
+                    <i class="ph-bold ph-magnifying-glass-minus"></i>
+                </button>
+                <span id="cert-zoom-level" class="cert-zoom-level">100%</span>
+                <button type="button" id="cert-zoom-in" class="cert-modal-btn" aria-label="Zoom in" title="Zoom in (+)">
+                    <i class="ph-bold ph-magnifying-glass-plus"></i>
+                </button>
+                <button type="button" id="cert-zoom-reset" class="cert-modal-btn" aria-label="Reset zoom" title="Reset zoom (0)">
+                    <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                </button>
+                <button type="button" id="cert-modal-close" class="cert-modal-btn cert-modal-close" aria-label="Close certificate preview" title="Close (Esc)">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+        </div>
+        <div id="cert-modal-stage" class="cert-modal-stage">
+            <img id="cert-modal-img" class="cert-modal-img" src="" alt="Certificate preview" draggable="false">
+        </div>
+    </div>
 
     <!-- Icon -->
     <script>

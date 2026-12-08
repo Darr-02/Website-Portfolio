@@ -165,3 +165,166 @@ if (card && container) {
 }
 
 document.querySelector(".credit span").textContent = new Date().getFullYear();
+
+// ── Certificate Zoom Modal ──
+const certModal = document.getElementById("cert-modal");
+const certModalImg = document.getElementById("cert-modal-img");
+const certModalTitle = document.getElementById("cert-modal-title");
+const certModalStage = document.getElementById("cert-modal-stage");
+const certZoomInBtn = document.getElementById("cert-zoom-in");
+const certZoomOutBtn = document.getElementById("cert-zoom-out");
+const certZoomResetBtn = document.getElementById("cert-zoom-reset");
+const certModalCloseBtn = document.getElementById("cert-modal-close");
+const certZoomLevelEl = document.getElementById("cert-zoom-level");
+
+if (certModal && certModalImg && certModalStage) {
+    const MIN_ZOOM = 0.5;
+    const MAX_ZOOM = 4;
+    const ZOOM_STEP = 0.25;
+
+    let zoomScale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let didDrag = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+
+    function applyCertTransform() {
+        if (zoomScale <= 1) {
+            panX = 0;
+            panY = 0;
+        }
+        certModalImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+        certZoomLevelEl.textContent = `${Math.round(zoomScale * 100)}%`;
+        certZoomInBtn.disabled = zoomScale >= MAX_ZOOM;
+        certZoomOutBtn.disabled = zoomScale <= MIN_ZOOM;
+        certModalImg.classList.toggle("is-zoomed", zoomScale > 1);
+    }
+
+    function setCertZoom(nextScale) {
+        zoomScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(nextScale.toFixed(2))));
+        applyCertTransform();
+    }
+
+    function openCertModal(src, title) {
+        certModalImg.src = src;
+        certModalImg.alt = title || "Certificate preview";
+        certModalTitle.textContent = title || "Certificate";
+        zoomScale = 1;
+        panX = 0;
+        panY = 0;
+        applyCertTransform();
+
+        certModal.classList.add("active");
+        certModal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+    }
+
+    function closeCertModal() {
+        certModal.classList.remove("active");
+        certModal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+        isDragging = false;
+        certModalImg.classList.remove("is-dragging");
+    }
+
+    document.querySelectorAll("#certi .cert-zoom-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const card = btn.closest(".content");
+            const img = card?.querySelector("img.cert");
+            const heading = card?.querySelector("h3");
+            if (!img) return;
+            openCertModal(img.getAttribute("src"), heading?.textContent?.trim() || img.alt);
+        });
+    });
+
+    certZoomInBtn.addEventListener("click", () => setCertZoom(zoomScale + ZOOM_STEP));
+    certZoomOutBtn.addEventListener("click", () => setCertZoom(zoomScale - ZOOM_STEP));
+    certZoomResetBtn.addEventListener("click", () => {
+        panX = 0;
+        panY = 0;
+        setCertZoom(1);
+    });
+    certModalCloseBtn.addEventListener("click", closeCertModal);
+
+    certModalStage.addEventListener("click", (e) => {
+        if (didDrag) {
+            didDrag = false;
+            return;
+        }
+        if (e.target === certModalStage) {
+            closeCertModal();
+        }
+    });
+
+    certModalStage.addEventListener("wheel", (e) => {
+        if (!certModal.classList.contains("active")) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP;
+        setCertZoom(zoomScale + delta);
+    }, { passive: false });
+
+    certModalImg.addEventListener("click", (e) => {
+        if (didDrag) return;
+        if (zoomScale <= 1) {
+            e.stopPropagation();
+            setCertZoom(2);
+        }
+    });
+
+    certModalImg.addEventListener("dblclick", (e) => {
+        e.preventDefault();
+        if (zoomScale > 1) {
+            panX = 0;
+            panY = 0;
+            setCertZoom(1);
+        }
+    });
+
+    certModalImg.addEventListener("pointerdown", (e) => {
+        if (zoomScale <= 1) return;
+        isDragging = true;
+        didDrag = false;
+        dragStartX = e.clientX - panX;
+        dragStartY = e.clientY - panY;
+        certModalImg.classList.add("is-dragging");
+        certModalImg.setPointerCapture(e.pointerId);
+    });
+
+    certModalImg.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        didDrag = true;
+        panX = e.clientX - dragStartX;
+        panY = e.clientY - dragStartY;
+        certModalImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+    });
+
+    function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        certModalImg.classList.remove("is-dragging");
+        if (e.pointerId !== undefined && certModalImg.hasPointerCapture(e.pointerId)) {
+            certModalImg.releasePointerCapture(e.pointerId);
+        }
+        setTimeout(() => {
+            didDrag = false;
+        }, 0);
+    }
+
+    certModalImg.addEventListener("pointerup", endDrag);
+    certModalImg.addEventListener("pointercancel", endDrag);
+
+    document.addEventListener("keydown", (e) => {
+        if (!certModal.classList.contains("active")) return;
+        if (e.key === "Escape") closeCertModal();
+        else if (e.key === "+" || e.key === "=") setCertZoom(zoomScale + ZOOM_STEP);
+        else if (e.key === "-") setCertZoom(zoomScale - ZOOM_STEP);
+        else if (e.key === "0") {
+            panX = 0;
+            panY = 0;
+            setCertZoom(1);
+        }
+    });
+}
